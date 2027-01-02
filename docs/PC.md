@@ -62,6 +62,59 @@ Windows builds include the SDL, FFmpeg, C++/Rust runtime DLLs and the pinned red
 
 `tools/windows/package.ps1 -BuildDirectory port/build/windows-x64-tests -Destination chronicletwo-windows-x64.zip` packages CMake's explicit list of executables and runtime DLLs together with a gameplay-only `data.zip`. It audits each binary's imports and fails if a non-Windows dependency is missing. Packaging and installation exclude extracted disc assets, saves and disc images. First-run setup combines the shipped gameplay JSON with the user's disc data after launch.
 
+#### Publishing a Windows build
+
+Both methods publish `chronicletwo-windows-x64.zip` as a prerelease tagged
+`windows-<first 12 characters of the commit SHA>`. Use a new commit for a
+new release so launchers can pin a specific build.
+
+**Manual release on Windows (PowerShell 7)**
+
+Start from a clean checkout of the commit to release, including submodules.
+Run the following command from the repository root.
+
+```powershell
+.\tools\windows\prepare-release.ps1
+```
+
+This runs `build.bat windows-x64-release`, packages the runtime with
+`tools/windows/package.ps1`, and checks the ZIP with the build's bundled
+Python. The usual first build needs Docker Desktop's Linux engine to get
+the toolchain. No separate Python installation, GitHub CLI, or Actions
+run is required.
+
+Test `artifacts/chronicletwo-windows-x64.zip` before publishing. Like the
+cross-build ZIP, it uses the disc's interface textures. Direct calls to
+`package.ps1` still include the optional upscaled textures by default.
+The command prints the tag, target, title, release notes, and SHA-256.
+It does not create a tag or upload anything.
+
+If you already have a runtime ZIP and the Windows toolchain, you can skip
+the build. For an Actions download, extract the outer wrapper once. Use
+the full SHA of the source commit that produced the inner ZIP. The offline
+checker cannot determine that commit from the file.
+
+```powershell
+.\.kazarov\windows\deps\python\python.exe .github/scripts/publish_windows.py prepare artifacts/chronicletwo-windows-x64.zip FULL_COMMIT_SHA
+```
+
+1. Open **Releases → Draft a new release** on GitHub.
+2. Choose the printed tag and verify its target is the exact build commit.
+   If creating the tag in the form, check that the selected branch still
+   points to that commit. For an older build, create the tag at that commit
+   first and select it in the form.
+3. Copy the title and notes. Attach only `chronicletwo-windows-x64.zip`.
+   Leave out symbols, test binaries, and personal game data.
+4. Select **This is a pre-release**, review the attachment, and publish.
+
+**Promote an existing build with GitHub Actions**
+
+Open **Actions → Publish Windows build → Run workflow** on `master`. Leave
+the field blank for the latest successful Windows push to `master`, or enter
+a specific Windows run URL or ID. The workflow verifies the unexpired artifact
+and publishes its runtime ZIP without rebuilding. If GitHub blocks tagging an
+older commit after workflow changes, use the manual method above.
+
 ### macOS
 
 ```sh

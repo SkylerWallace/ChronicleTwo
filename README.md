@@ -10,6 +10,16 @@
 Chronicle Two is a decompilation of Dark Chronicle/Dark Cloud 2 for the
 PlayStation 2, and a native port built from it.
 
+## Windows downloads
+
+When a Windows build is published, download `chronicletwo-windows-x64.zip`
+from [Releases](https://github.com/TheMoonPeople/ChronicleTwo/releases).
+The package includes `darkchronicle.exe` and `dc2data.exe`. Supply your own
+game data.
+
+Maintainers can [publish a Windows build](docs/PC.md#publishing-a-windows-build)
+with PowerShell 7 or promote a successful Windows build in Actions.
+
 ## Building and running
 
 Clone with submodules: `git clone --recurse-submodules https://github.com/TheMoonPeople/ChronicleTwo.git`
